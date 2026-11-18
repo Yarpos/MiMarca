@@ -13,6 +13,19 @@ return new class extends Migration
     {
         Schema::create('usuario_x_rols', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('rol_id')
+                  ->nullable()
+                  ->constrained('rols')
+                  ->cascadeOnDelete();
+
+            $table->foreignId('usuario_id')
+                  ->nullable()
+                  ->constrained('usuarios')
+                  ->cascadeOnDelete();
+
+            $table->text('descripcion')->nullable();
+
             $table->timestamps();
         });
     }

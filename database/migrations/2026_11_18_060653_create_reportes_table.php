@@ -13,6 +13,19 @@ return new class extends Migration
     {
         Schema::create('reportes', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('tipo_reporte_id')
+                  ->nullable()
+                  ->constrained('tipo_reportes')
+                  ->cascadeOnDelete();
+
+            $table->foreignId('usuario_id')
+                  ->nullable()
+                  ->constrained('usuarios')
+                  ->cascadeOnDelete();
+
+            $table->dateTime('fechas_generadas', 6)->nullable()->useCurrent();
+
             $table->timestamps();
         });
     }

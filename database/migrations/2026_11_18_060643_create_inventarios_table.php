@@ -13,6 +13,10 @@ return new class extends Migration
     {
         Schema::create('inventarios', function (Blueprint $table) {
             $table->id();
+            $table->integer('cantidad_disponible')->default(0);
+            $table->integer('stock_minimo')->nullable()->default(0);
+            $table->string('estado', 50)->nullable()->default('Available');
+
             $table->timestamps();
         });
     }

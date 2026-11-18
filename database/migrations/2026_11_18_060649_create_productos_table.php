@@ -13,6 +13,22 @@ return new class extends Migration
     {
         Schema::create('productos', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('tipo_producto_id')
+                  ->nullable()
+                  ->constrained('tipo_productos')
+                  ->cascadeOnDelete();
+
+            $table->foreignId('inventario_id')
+                  ->nullable()
+                  ->constrained('inventarios')
+                  ->cascadeOnDelete();
+
+            $table->text('descripcion');
+            $table->decimal('precio', 10, 2);
+            $table->string('estado', 50)->nullable()->default('Available');
+            $table->boolean('activo')->nullable()->default(true);
+
             $table->timestamps();
         });
     }

@@ -13,6 +13,19 @@ return new class extends Migration
     {
         Schema::create('casos', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('usuario_id')
+                  ->nullable()
+                  ->constrained('usuarios')
+                  ->cascadeOnDelete();
+
+            $table->text('tipo_problema')->nullable();
+            $table->text('correo')->nullable();
+            $table->dateTime('fecha_creacion', 6)->nullable()->useCurrent();
+            $table->text('descripcion')->nullable();
+            $table->string('estado', 50)->nullable()->default('Abierto');
+            $table->boolean('activo')->nullable()->default(true);
+
             $table->timestamps();
         });
     }

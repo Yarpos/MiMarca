@@ -13,6 +13,21 @@ return new class extends Migration
     {
         Schema::create('usuarios', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('persona_id')
+                  ->nullable()
+                  ->constrained('personas')
+                  ->cascadeOnDelete();
+
+            $table->foreignId('auth_user_id')
+                  ->nullable()
+                  ->unique()
+                  ->constrained('auth_users')
+                  ->cascadeOnDelete();
+
+            $table->string('usuario')->unique();
+            $table->boolean('activo')->nullable()->default(true);
+
             $table->timestamps();
         });
     }

@@ -13,6 +13,26 @@ return new class extends Migration
     {
         Schema::create('proveedors', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('inventario_id')
+                  ->nullable()
+                  ->constrained('inventarios')
+                  ->cascadeOnDelete();
+
+            $table->foreignId('usuario_id')
+                  ->nullable()
+                  ->constrained('usuarios')
+                  ->cascadeOnDelete();
+
+            $table->text('nombre_proveedor')->nullable();
+            $table->text('email')->nullable();
+            $table->text('numero_telefono')->nullable();
+            $table->text('correo')->nullable();
+            $table->text('ciudad')->nullable();
+            $table->text('departamento')->nullable();
+            $table->text('direccion')->nullable();
+            $table->boolean('activo')->nullable()->default(true);
+
             $table->timestamps();
         });
     }

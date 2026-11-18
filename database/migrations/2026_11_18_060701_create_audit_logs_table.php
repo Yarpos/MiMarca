@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
+            $table->string('table_name')->nullable();
+            $table->string('action_type', 50)->nullable();
+            $table->json('old_data')->nullable();
+            $table->json('new_data')->nullable();
+            $table->unsignedBigInteger('executed_by')->nullable();
+
             $table->timestamps();
         });
     }

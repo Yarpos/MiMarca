@@ -13,6 +13,19 @@ return new class extends Migration
     {
         Schema::create('candidatos', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('usuario_id')
+                  ->nullable()
+                  ->constrained('usuarios')
+                  ->cascadeOnDelete();
+
+            $table->text('nombre')->nullable();
+            $table->text('apellido')->nullable();
+            $table->text('correo')->nullable();
+            $table->text('descripcion')->nullable();
+            $table->string('estado', 50)->nullable()->default('Pendiente');
+            $table->boolean('activo')->nullable()->default(true);
+
             $table->timestamps();
         });
     }

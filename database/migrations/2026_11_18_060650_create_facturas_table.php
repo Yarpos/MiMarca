@@ -13,6 +13,17 @@ return new class extends Migration
     {
         Schema::create('facturas', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('persona_id')
+                  ->nullable()
+                  ->constrained('personas')
+                  ->cascadeOnDelete();
+
+            $table->text('detalle')->nullable();
+            $table->dateTime('fecha_factura', 6)->nullable()->useCurrent();
+            $table->decimal('total', 10, 2);
+            $table->boolean('activo')->nullable()->default(true);
+
             $table->timestamps();
         });
     }

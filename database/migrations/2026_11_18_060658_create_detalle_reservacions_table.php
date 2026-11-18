@@ -13,6 +13,21 @@ return new class extends Migration
     {
         Schema::create('detalle_reservacions', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('reservacion_id')
+                  ->nullable()
+                  ->constrained('reservacions')
+                  ->cascadeOnDelete();
+
+            $table->foreignId('producto_id')
+                  ->nullable()
+                  ->constrained('productos')
+                  ->cascadeOnDelete();
+
+            $table->integer('cantidad');
+            $table->decimal('precio_unitario', 10, 2);
+            $table->decimal('subtotal', 10, 2);
+
             $table->timestamps();
         });
     }
