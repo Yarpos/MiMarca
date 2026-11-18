@@ -17,12 +17,12 @@ return new class extends Migration
             $table->foreignId('tipo_producto_id')
                   ->nullable()
                   ->constrained('tipo_productos')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->foreignId('inventario_id')
                   ->nullable()
                   ->constrained('inventarios')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->text('descripcion');
             $table->decimal('precio', 10, 2);

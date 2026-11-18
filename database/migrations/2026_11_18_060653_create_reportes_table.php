@@ -17,12 +17,12 @@ return new class extends Migration
             $table->foreignId('tipo_reporte_id')
                   ->nullable()
                   ->constrained('tipo_reportes')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->foreignId('usuario_id')
                   ->nullable()
                   ->constrained('usuarios')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->dateTime('fechas_generadas', 6)->nullable()->useCurrent();
 

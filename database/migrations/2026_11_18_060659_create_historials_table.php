@@ -22,7 +22,7 @@ return new class extends Migration
             $table->foreignId('tipo_historial_id')
                   ->nullable()
                   ->constrained('tipo_historials')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->dateTime('fecha', 6)->nullable()->useCurrent();
 

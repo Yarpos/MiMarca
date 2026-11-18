@@ -22,7 +22,7 @@ return new class extends Migration
             $table->foreignId('producto_id')
                   ->nullable()
                   ->constrained('productos')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->integer('cantidad');
             $table->decimal('precio_unitario', 10, 2);

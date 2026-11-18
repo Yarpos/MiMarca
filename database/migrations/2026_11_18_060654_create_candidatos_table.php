@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('usuario_id')
                   ->nullable()
                   ->constrained('usuarios')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->text('nombre')->nullable();
             $table->text('apellido')->nullable();

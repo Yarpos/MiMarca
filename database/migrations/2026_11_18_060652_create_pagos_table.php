@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('persona_id')
                   ->nullable()
                   ->constrained('personas')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->text('resumen')->nullable();
             $table->string('moneda', 10)->nullable()->default('HNL');

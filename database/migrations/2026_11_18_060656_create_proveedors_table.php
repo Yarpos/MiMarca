@@ -17,12 +17,12 @@ return new class extends Migration
             $table->foreignId('inventario_id')
                   ->nullable()
                   ->constrained('inventarios')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->foreignId('usuario_id')
                   ->nullable()
                   ->constrained('usuarios')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->text('nombre_proveedor')->nullable();
             $table->text('email')->nullable();

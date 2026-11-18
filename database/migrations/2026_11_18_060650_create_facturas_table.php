@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('persona_id')
                   ->nullable()
                   ->constrained('personas')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->text('detalle')->nullable();
             $table->dateTime('fecha_factura', 6)->nullable()->useCurrent();

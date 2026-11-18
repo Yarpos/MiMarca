@@ -17,13 +17,13 @@ return new class extends Migration
             $table->foreignId('persona_id')
                   ->nullable()
                   ->constrained('personas')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->foreignId('auth_user_id')
                   ->nullable()
                   ->unique()
                   ->constrained('auth_users')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->string('usuario')->unique();
             $table->boolean('activo')->nullable()->default(true);
