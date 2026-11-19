@@ -29,4 +29,15 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function persona()
+    {
+        return $this->hasOne(Persona::class);
+    }
+
+    // Reservaciones que este usuario (empleado) aprobo o rechazo
+    public function reservacionesRevisadas()
+    {
+        return $this->hasMany(Reservacion::class, 'revisado_por');
+    }
 }

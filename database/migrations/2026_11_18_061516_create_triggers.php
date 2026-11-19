@@ -10,36 +10,24 @@ return new class extends Migration
      */
     private array $auditTables = [
         'personas' => [
-            'id', 'es_empleado', 'es_cliente', 'primer_nombre', 'segundo_nombre',
+            'id', 'user_id', 'es_empleado', 'es_cliente', 'primer_nombre', 'segundo_nombre',
             'primer_apellido', 'segundo_apellido', 'nacionalidad', 'correo', 'telefono',
             'ciudad', 'departamento', 'direccion', 'activo', 'created_at', 'updated_at', 'deleted_at',
         ],
+        'productos' => [
+            'id', 'tipo_producto_id', 'nombre', 'descripcion', 'incluye', 'precio', 'imagen',
+            'activo', 'created_at', 'updated_at',
+        ],
         'reservacions' => [
-            'id', 'persona_id', 'inventario_id', 'descripcion', 'ciudad', 'ubicacion_evento',
-            'precio_servicio', 'fecha_solicitud', 'fecha_inicio', 'fecha_fin', 'estado', 'activo',
+            'id', 'persona_id', 'tipo_evento', 'cantidad_invitados', 'descripcion', 'ciudad',
+            'ubicacion_evento', 'precio_servicio', 'fecha_solicitud', 'fecha_inicio', 'fecha_fin',
+            'estado', 'revisado_por', 'fecha_revision', 'motivo_rechazo', 'activo',
             'created_at', 'updated_at',
         ],
         'pagos' => [
-            'id', 'persona_id', 'resumen', 'moneda', 'forma_pago', 'banco_pago',
-            'subtotal', 'impuesto', 'total', 'fecha_pago', 'created_at',
-        ],
-        'facturas' => [
-            'id', 'persona_id', 'detalle', 'fecha_factura', 'total', 'activo', 'created_at',
-        ],
-        'casos' => [
-            'id', 'usuario_id', 'tipo_problema', 'correo', 'fecha_creacion', 'descripcion',
-            'estado', 'activo', 'created_at', 'updated_at',
-        ],
-        'candidatos' => [
-            'id', 'usuario_id', 'nombre', 'apellido', 'correo', 'descripcion',
-            'estado', 'activo', 'created_at', 'updated_at',
-        ],
-        'reportes' => [
-            'id', 'tipo_reporte_id', 'usuario_id', 'fechas_generadas', 'created_at',
-        ],
-        'proveedors' => [
-            'id', 'inventario_id', 'usuario_id', 'nombre_proveedor', 'email', 'numero_telefono',
-            'correo', 'ciudad', 'departamento', 'direccion', 'activo',
+            'id', 'reservacion_id', 'forma_pago', 'paypal_order_id', 'paypal_capture_id', 'moneda',
+            'tipo_cambio', 'subtotal', 'impuesto', 'total', 'resumen', 'estado', 'fecha_pago',
+            'fecha_reembolso', 'created_at', 'updated_at',
         ],
     ];
 

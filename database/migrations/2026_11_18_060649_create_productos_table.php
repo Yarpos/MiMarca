@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Paquetes / servicios que el cliente puede reservar.
         Schema::create('productos', function (Blueprint $table) {
             $table->id();
 
@@ -19,15 +20,12 @@ return new class extends Migration
                   ->constrained('tipo_productos')
                   ->restrictOnDelete();
 
-            $table->foreignId('inventario_id')
-                  ->nullable()
-                  ->constrained('inventarios')
-                  ->restrictOnDelete();
-
-            $table->text('descripcion');
-            $table->decimal('precio', 10, 2);
-            $table->string('estado', 50)->nullable()->default('Available');
-            $table->boolean('activo')->nullable()->default(true);
+            $table->string('nombre', 150)->unique();
+            $table->text('descripcion')->nullable();
+            $table->json('incluye')->nullable();          // ["Decorador x1", "Plano del evento 3D", ...]
+            $table->decimal('precio', 10, 2);             // En lempiras (HNL)
+            $table->string('imagen', 255)->nullable();    // Ruta en storage
+            $table->boolean('activo')->default(true);
 
             $table->timestamps();
         });

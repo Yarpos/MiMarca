@@ -11,13 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Bitacora. La llenan los triggers de 2026_11_18_061516_create_triggers.php
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
-            $table->string('table_name')->nullable();
-            $table->string('action_type', 50)->nullable();
+            $table->string('table_name', 64)->nullable()->index();
+            $table->string('action_type', 10)->nullable();
             $table->json('old_data')->nullable();
             $table->json('new_data')->nullable();
-            $table->unsignedBigInteger('executed_by')->nullable();
+            // users.id que ejecuto la accion. Sin FK a proposito: el registro
+            // de auditoria debe conservarse aunque el usuario se elimine.
+            $table->unsignedBigInteger('executed_by')->nullable()->index();
 
             $table->timestamps();
         });
