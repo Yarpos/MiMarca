@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(RoleSeeder::class);
+
         // Categorias del catalogo (basadas en los servicios de Mi Marca)
         $categorias = [];
         foreach (['Ambientación de eventos', 'Activaciones BTL', 'Material POP & Displays', 'Merchandising'] as $descripcion) {

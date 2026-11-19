@@ -10,7 +10,7 @@
 --  No incluye las tablas internas de Laravel (cache, jobs, sessions,
 --  password_reset_tokens). Solo `users`, porque personas y reservacions
 --  tienen llaves foraneas hacia ella.
---  Los roles (cliente / empleado) se agregaran luego con Spatie.
+--  Roles con spatie/laravel-permission: cliente y empleado.
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS `MiMarca`
@@ -18,7 +18,9 @@ CREATE DATABASE IF NOT EXISTS `MiMarca`
 USE `MiMarca`;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS `audit_logs`, `detalle_reservacions`, `pagos`, `reservacions`,
+DROP TABLE IF EXISTS `role_has_permissions`, `model_has_roles`, `model_has_permissions`,
+                     `roles`, `permissions`,
+                     `audit_logs`, `detalle_reservacions`, `pagos`, `reservacions`,
                      `productos`, `tipo_productos`, `personas`, `users`;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -202,6 +204,61 @@ CREATE TABLE `audit_logs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================
+-- Roles y permisos (spatie/laravel-permission)
+-- model_has_roles.model_type = 'App\\Models\\User', model_id = users.id
+-- =====================================================================
+CREATE TABLE `permissions` (
+  `id`         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name`       VARCHAR(255) NOT NULL,
+  `guard_name` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `permissions_name_guard_name_unique` (`name`, `guard_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `roles` (
+  `id`         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name`       VARCHAR(255) NOT NULL,
+  `guard_name` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `roles_name_guard_name_unique` (`name`, `guard_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `model_has_permissions` (
+  `permission_id` BIGINT UNSIGNED NOT NULL,
+  `model_type`    VARCHAR(255) NOT NULL,
+  `model_id`      BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (`permission_id`, `model_id`, `model_type`),
+  KEY `model_has_permissions_model_id_model_type_index` (`model_id`, `model_type`),
+  CONSTRAINT `model_has_permissions_permission_id_foreign` FOREIGN KEY (`permission_id`)
+    REFERENCES `permissions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `model_has_roles` (
+  `role_id`    BIGINT UNSIGNED NOT NULL,
+  `model_type` VARCHAR(255) NOT NULL,
+  `model_id`   BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (`role_id`, `model_id`, `model_type`),
+  KEY `model_has_roles_model_id_model_type_index` (`model_id`, `model_type`),
+  CONSTRAINT `model_has_roles_role_id_foreign` FOREIGN KEY (`role_id`)
+    REFERENCES `roles` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `role_has_permissions` (
+  `permission_id` BIGINT UNSIGNED NOT NULL,
+  `role_id`       BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (`permission_id`, `role_id`),
+  KEY `role_has_permissions_role_id_foreign` (`role_id`),
+  CONSTRAINT `role_has_permissions_permission_id_foreign` FOREIGN KEY (`permission_id`)
+    REFERENCES `permissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `role_has_permissions_role_id_foreign` FOREIGN KEY (`role_id`)
+    REFERENCES `roles` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================================
 -- Triggers de auditoria
 -- La aplicacion debe ejecutar  SET @mi_marca_user_id = <users.id>  por
 -- conexion; si no se asigna, executed_by queda NULL.
@@ -375,8 +432,13 @@ END$$
 DELIMITER ;
 
 -- =====================================================================
--- Datos iniciales: categorias y paquetes del prototipo
+-- Datos iniciales
 -- =====================================================================
+INSERT INTO `roles` (`name`, `guard_name`, `created_at`, `updated_at`) VALUES
+  ('cliente',  'web', NOW(), NOW()),
+  ('empleado', 'web', NOW(), NOW());
+
+-- Categorias y paquetes del prototipo
 INSERT INTO `tipo_productos` (`descripcion`, `created_at`, `updated_at`) VALUES
   ('Ambientación de eventos', NOW(), NOW()),
   ('Activaciones BTL',        NOW(), NOW()),
