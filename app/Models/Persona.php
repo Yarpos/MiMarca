@@ -10,6 +10,7 @@ class Persona extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'user_id',
         'es_empleado',
         'es_cliente',
         'primer_nombre',
@@ -25,12 +26,17 @@ class Persona extends Model
         'activo'
     ];
 
-    public function usuarios(){
-        return $this->hasMany(Usuario::class);
+    protected function casts(): array
+    {
+        return [
+            'es_empleado' => 'boolean',
+            'es_cliente' => 'boolean',
+            'activo' => 'boolean',
+        ];
     }
 
-    public function facturas(){
-        return $this->hasMany(Factura::class);
+    public function user(){
+        return $this->belongsTo(User::class);
     }
 
     public function reservaciones(){
@@ -38,6 +44,11 @@ class Persona extends Model
     }
 
     public function pagos(){
-        return $this->hasMany(Pago::class);
+        return $this->hasManyThrough(Pago::class, Reservacion::class);
+    }
+
+    public function getNombreCompletoAttribute(): string
+    {
+        return trim("{$this->primer_nombre} {$this->primer_apellido}");
     }
 }

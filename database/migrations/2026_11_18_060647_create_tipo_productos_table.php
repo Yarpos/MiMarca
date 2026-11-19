@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Categorias del catalogo (Ambientacion, Activaciones BTL, Material POP, ...).
         Schema::create('tipo_productos', function (Blueprint $table) {
             $table->id();
-            $table->string('descripcion')->unique();
+            $table->string('descripcion', 100)->unique();
+            $table->boolean('activo')->default(true);
 
             $table->timestamps();
         });

@@ -13,4 +13,16 @@ class AuditLog extends Model
         'new_data',
         'executed_by'
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'old_data' => 'array',
+            'new_data' => 'array',
+        ];
+    }
+
+    public function usuario(){
+        return $this->belongsTo(User::class, 'executed_by');
+    }
 }

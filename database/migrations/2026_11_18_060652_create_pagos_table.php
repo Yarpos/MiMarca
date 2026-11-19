@@ -14,19 +14,24 @@ return new class extends Migration
         Schema::create('pagos', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('persona_id')
-                  ->nullable()
-                  ->constrained('personas')
+            $table->foreignId('reservacion_id')
+                  ->constrained('reservacions')
                   ->restrictOnDelete();
 
-            $table->text('resumen')->nullable();
-            $table->string('moneda', 10)->nullable()->default('HNL');
-            $table->text('forma_pago')->nullable();
-            $table->text('banco_pago')->nullable();
+            $table->string('forma_pago', 30)->default('PayPal');
+            $table->string('paypal_order_id', 64)->nullable()->unique();
+            $table->string('paypal_capture_id', 64)->nullable();
+            $table->char('moneda', 3)->default('USD');          // PayPal no acepta HNL
+            $table->decimal('tipo_cambio', 10, 4)->nullable();  // HNL por 1 USD al momento del cobro
             $table->decimal('subtotal', 10, 2);
-            $table->decimal('impuesto', 10, 2);
+            $table->decimal('impuesto', 10, 2)->default(0);
             $table->decimal('total', 10, 2);
-            $table->dateTime('fecha_pago', 6)->nullable()->useCurrent();
+            $table->text('resumen')->nullable();
+
+            // pendiente | completado | reembolsado | fallido
+            $table->string('estado', 30)->default('pendiente')->index();
+            $table->dateTime('fecha_pago')->nullable();
+            $table->dateTime('fecha_reembolso')->nullable();
 
             $table->timestamps();
         });

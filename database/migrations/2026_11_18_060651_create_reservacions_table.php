@@ -14,25 +14,33 @@ return new class extends Migration
         Schema::create('reservacions', function (Blueprint $table) {
             $table->id();
 
+            // Cliente que solicita
             $table->foreignId('persona_id')
-                  ->nullable()
                   ->constrained('personas')
                   ->restrictOnDelete();
 
-            $table->foreignId('inventario_id')
-                  ->nullable()
-                  ->constrained('inventarios')
-                  ->restrictOnDelete();
+            $table->string('tipo_evento', 100);
+            $table->unsignedInteger('cantidad_invitados');
+            $table->text('descripcion')->nullable();      // Detalles adicionales del evento
+            $table->string('ciudad', 100)->nullable();
+            $table->string('ubicacion_evento', 255);
+            $table->decimal('precio_servicio', 10, 2);    // Total en HNL (suma del detalle)
+            $table->dateTime('fecha_solicitud')->useCurrent();
+            $table->dateTime('fecha_inicio');
+            $table->dateTime('fecha_fin');
 
-            $table->text('descripcion');
-            $table->text('ciudad')->nullable();
-            $table->text('ubicacion_evento')->nullable();
-            $table->decimal('precio_servicio', 10, 2);
-            $table->dateTime('fecha_solicitud', 6)->nullable()->useCurrent();
-            $table->dateTime('fecha_inicio', 6);
-            $table->dateTime('fecha_fin', 6);
-            $table->string('estado', 50)->nullable()->default('Pending');
-            $table->boolean('activo')->nullable()->default(true);
+            // pendiente_pago | pendiente | aprobada | rechazada | cancelada
+            $table->string('estado', 30)->default('pendiente_pago')->index();
+
+            // Revision del empleado
+            $table->foreignId('revisado_por')
+                  ->nullable()
+                  ->constrained('users')
+                  ->nullOnDelete();
+            $table->dateTime('fecha_revision')->nullable();
+            $table->text('motivo_rechazo')->nullable();
+
+            $table->boolean('activo')->default(true);
 
             $table->timestamps();
         });

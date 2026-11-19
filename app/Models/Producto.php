@@ -8,23 +8,25 @@ class Producto extends Model
 {
     protected $fillable = [
         'tipo_producto_id',
-        'inventario_id',
+        'nombre',
         'descripcion',
+        'incluye',
         'precio',
-        'estado',
+        'imagen',
         'activo'
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'incluye' => 'array',
+            'precio' => 'decimal:2',
+            'activo' => 'boolean',
+        ];
+    }
+
     public function tipoProducto(){
         return $this->belongsTo(TipoProducto::class);
-    }
-
-    public function inventario(){
-        return $this->belongsTo(Inventario::class);
-    }
-
-    public function detalleFacturas(){
-        return $this->hasMany(DetalleFactura::class);
     }
 
     public function detalleReservaciones(){

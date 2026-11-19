@@ -15,20 +15,20 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('reservacion_id')
-                  ->nullable()
                   ->constrained('reservacions')
                   ->cascadeOnDelete();
 
             $table->foreignId('producto_id')
-                  ->nullable()
                   ->constrained('productos')
                   ->restrictOnDelete();
 
-            $table->integer('cantidad');
-            $table->decimal('precio_unitario', 10, 2);
+            $table->unsignedInteger('cantidad')->default(1);
+            $table->decimal('precio_unitario', 10, 2);    // Precio congelado al momento de reservar
             $table->decimal('subtotal', 10, 2);
 
             $table->timestamps();
+
+            $table->unique(['reservacion_id', 'producto_id']);
         });
     }
 

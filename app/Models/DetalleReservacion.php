@@ -14,6 +14,15 @@ class DetalleReservacion extends Model
         'subtotal'
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'cantidad' => 'integer',
+            'precio_unitario' => 'decimal:2',
+            'subtotal' => 'decimal:2',
+        ];
+    }
+
     public function reservacion(){
         return $this->belongsTo(Reservacion::class);
     }
