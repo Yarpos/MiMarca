@@ -14,6 +14,13 @@ return [
     |
     */
 
+    'paypal' => [
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+        'mode' => env('PAYPAL_MODE', 'sandbox'),
+        'hnl_per_usd' => env('PAYPAL_HNL_PER_USD', 26.00),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
