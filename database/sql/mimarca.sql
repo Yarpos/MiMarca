@@ -1,18 +1,3 @@
--- =====================================================================
---  Mi Marca - Script de base de datos (MySQL 8)
---  Flujo: el cliente solicita una reservacion y paga con PayPal (sandbox);
---         un empleado aprueba o rechaza la solicitud.
---
---  Equivale a las migraciones de database/migrations. Usar UNO de los dos:
---    - php artisan migrate --seed        (recomendado dentro de Laravel)
---    - este script                       (para crear la BD desde Workbench/phpMyAdmin)
---
---  No incluye las tablas internas de Laravel (cache, jobs, sessions,
---  password_reset_tokens). Solo `users`, porque personas y reservacions
---  tienen llaves foraneas hacia ella.
---  Roles con spatie/laravel-permission: cliente y empleado.
--- =====================================================================
-
 CREATE DATABASE IF NOT EXISTS `MiMarca`
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `MiMarca`;
