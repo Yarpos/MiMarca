@@ -23,6 +23,7 @@ class Persona extends Model
         'ciudad',
         'departamento',
         'direccion',
+        'foto',
         'activo'
     ];
 
