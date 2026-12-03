@@ -16,8 +16,8 @@ return new class extends Migration
             $table->id();
             $table->string('table_name', 64)->nullable()->index();
             $table->string('action_type', 10)->nullable();
-            $table->json('old_data')->nullable();
-            $table->json('new_data')->nullable();
+            $table->jsonb('old_data')->nullable();
+            $table->jsonb('new_data')->nullable();
             // users.id que ejecuto la accion. Sin FK a proposito: el registro
             // de auditoria debe conservarse aunque el usuario se elimine.
             $table->unsignedBigInteger('executed_by')->nullable()->index();

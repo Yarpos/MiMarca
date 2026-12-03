@@ -22,7 +22,6 @@ class ClienteController extends Controller {
   abort_unless($cliente->es_cliente,404);
   $data=$request->validate(['telefono'=>['nullable','string','max:30'],'ciudad'=>['nullable','string','max:100'],'departamento'=>['nullable','string','max:100'],'direccion'=>['nullable','string','max:255'],'activo'=>['required','boolean']]);
   $cliente->update($data);
-  \App\Models\AuditLog::create(['table_name'=>'personas','action_type'=>'UPDATE','old_data'=>['id'=>$cliente->id],'new_data'=>$data,'executed_by'=>auth()->id()]);
   return back()->with('success','Cliente actualizado.');
  }
 }

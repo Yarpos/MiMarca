@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 return new class extends Migration
 {
     /**
-     * Tablas auditadas y las columnas que se guardan en audit_logs.
+     * Tablas auditadas y columnas que se guardan en audit_logs.
      */
     private array $auditTables = [
         'personas' => [
@@ -31,62 +31,102 @@ return new class extends Migration
         ],
     ];
 
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        // Triggers de auditoria. El backend debe establecer @mi_marca_user_id por conexion.
-        // En ausencia de usuario autenticado, executed_by queda NULL.
+        // Función genérica: registra solo las columnas indicadas en cada trigger.
+        DB::unprepared(<<<'SQL'
+            CREATE OR REPLACE FUNCTION mi_marca_audit_trigger()
+            RETURNS TRIGGER
+            LANGUAGE plpgsql
+            AS $function$
+            DECLARE
+                v_old_data JSONB := NULL;
+                v_new_data JSONB := NULL;
+                v_executed_by BIGINT := NULL;
+            BEGIN
+                v_executed_by := NULLIF(current_setting('app.mi_marca_user_id', true), '')::BIGINT;
+
+                IF TG_OP = 'INSERT' THEN
+                    SELECT COALESCE(jsonb_object_agg(key, value), '{}'::jsonb)
+                    INTO v_new_data
+                    FROM jsonb_each(to_jsonb(NEW))
+                    WHERE key = ANY (TG_ARGV);
+                ELSIF TG_OP = 'UPDATE' THEN
+                    SELECT COALESCE(jsonb_object_agg(key, value), '{}'::jsonb)
+                    INTO v_old_data
+                    FROM jsonb_each(to_jsonb(OLD))
+                    WHERE key = ANY (TG_ARGV);
+
+                    SELECT COALESCE(jsonb_object_agg(key, value), '{}'::jsonb)
+                    INTO v_new_data
+                    FROM jsonb_each(to_jsonb(NEW))
+                    WHERE key = ANY (TG_ARGV);
+                ELSIF TG_OP = 'DELETE' THEN
+                    SELECT COALESCE(jsonb_object_agg(key, value), '{}'::jsonb)
+                    INTO v_old_data
+                    FROM jsonb_each(to_jsonb(OLD))
+                    WHERE key = ANY (TG_ARGV);
+                END IF;
+
+                INSERT INTO audit_logs
+                    (table_name, action_type, old_data, new_data, executed_by, created_at, updated_at)
+                VALUES
+                    (TG_TABLE_NAME, TG_OP, v_old_data, v_new_data, v_executed_by, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+                IF TG_OP = 'DELETE' THEN
+                    RETURN OLD;
+                END IF;
+
+                RETURN NEW;
+            END;
+            $function$;
+        SQL);
+
         foreach ($this->auditTables as $table => $columns) {
-            $old = $this->jsonObject('OLD', $columns);
-            $new = $this->jsonObject('NEW', $columns);
+            $this->dropTableTriggers($table);
 
-            DB::unprepared("
-                CREATE TRIGGER `trg_audit_{$table}_insert` AFTER INSERT ON `{$table}` FOR EACH ROW
-                BEGIN
-                    INSERT INTO `audit_logs` (`table_name`, `action_type`, `old_data`, `new_data`, `executed_by`, `created_at`, `updated_at`)
-                    VALUES ('{$table}', 'INSERT', NULL, {$new}, @mi_marca_user_id, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
-                END
-            ");
+            $arguments = implode(', ', array_map(
+                fn (string $column) => DB::getPdo()->quote($column),
+                $columns
+            ));
 
-            DB::unprepared("
-                CREATE TRIGGER `trg_audit_{$table}_update` AFTER UPDATE ON `{$table}` FOR EACH ROW
-                BEGIN
-                    INSERT INTO `audit_logs` (`table_name`, `action_type`, `old_data`, `new_data`, `executed_by`, `created_at`, `updated_at`)
-                    VALUES ('{$table}', 'UPDATE', {$old}, {$new}, @mi_marca_user_id, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
-                END
-            ");
+            foreach (['INSERT', 'UPDATE', 'DELETE'] as $operation) {
+                $trigger = 'trg_audit_' . $table . '_' . strtolower($operation);
 
-            DB::unprepared("
-                CREATE TRIGGER `trg_audit_{$table}_delete` AFTER DELETE ON `{$table}` FOR EACH ROW
-                BEGIN
-                    INSERT INTO `audit_logs` (`table_name`, `action_type`, `old_data`, `new_data`, `executed_by`, `created_at`, `updated_at`)
-                    VALUES ('{$table}', 'DELETE', {$old}, NULL, @mi_marca_user_id, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
-                END
-            ");
-        }
-    }
-
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        foreach (array_keys($this->auditTables) as $table) {
-            foreach (['insert', 'update', 'delete'] as $action) {
-                DB::unprepared("DROP TRIGGER IF EXISTS `trg_audit_{$table}_{$action}`");
+                DB::unprepared(sprintf(
+                    'CREATE TRIGGER %s AFTER %s ON %s FOR EACH ROW EXECUTE FUNCTION mi_marca_audit_trigger(%s)',
+                    $this->quoteIdentifier($trigger),
+                    $operation,
+                    $this->quoteIdentifier($table),
+                    $arguments
+                ));
             }
         }
     }
 
-    /**
-     * Construye JSON_OBJECT('col', OLD.`col`, ...) para el prefijo dado.
-     */
-    private function jsonObject(string $prefix, array $columns): string
+    public function down(): void
     {
-        $pairs = array_map(fn ($col) => "'{$col}', {$prefix}.`{$col}`", $columns);
+        foreach (array_keys($this->auditTables) as $table) {
+            $this->dropTableTriggers($table);
+        }
 
-        return 'JSON_OBJECT(' . implode(', ', $pairs) . ')';
+        DB::unprepared('DROP FUNCTION IF EXISTS mi_marca_audit_trigger()');
+    }
+
+    private function dropTableTriggers(string $table): void
+    {
+        foreach (['insert', 'update', 'delete'] as $action) {
+            $trigger = 'trg_audit_' . $table . '_' . $action;
+            DB::unprepared(sprintf(
+                'DROP TRIGGER IF EXISTS %s ON %s',
+                $this->quoteIdentifier($trigger),
+                $this->quoteIdentifier($table)
+            ));
+        }
+    }
+
+    private function quoteIdentifier(string $identifier): string
+    {
+        return '"' . str_replace('"', '""', $identifier) . '"';
     }
 };

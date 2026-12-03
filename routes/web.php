@@ -12,6 +12,7 @@ use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\TipoProductoController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\AuditoriaController;
+use App\Http\Middleware\SetAuditUserContext;
 
 Route::get('/', fn() => view('home'))->name('home');
 
@@ -32,15 +33,25 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [AuthController::class, 'login']);
 
-    Route::get('/recuperar-contrasena', [PasswordRecoveryController::class, 'requestForm'])->name('password.recovery.request');
-    Route::post('/recuperar-contrasena', [PasswordRecoveryController::class, 'sendCode'])->middleware('throttle:3,1');
-    Route::get('/recuperar-contrasena/verificar', [PasswordRecoveryController::class, 'verifyForm'])->name('password.recovery.verify');
-    Route::post('/recuperar-contrasena/verificar', [PasswordRecoveryController::class, 'verifyCode'])->middleware('throttle:10,1');
-    Route::get('/recuperar-contrasena/nueva', [PasswordRecoveryController::class, 'resetForm'])->name('password.recovery.reset');
+    Route::get('/recuperar-contrasena', [PasswordRecoveryController::class, 'requestForm'])
+        ->name('password.recovery.request');
+
+    Route::post('/recuperar-contrasena', [PasswordRecoveryController::class, 'sendCode'])
+        ->middleware('throttle:3,1');
+
+    Route::get('/recuperar-contrasena/verificar', [PasswordRecoveryController::class, 'verifyForm'])
+        ->name('password.recovery.verify');
+
+    Route::post('/recuperar-contrasena/verificar', [PasswordRecoveryController::class, 'verifyCode'])
+        ->middleware('throttle:10,1');
+
+    Route::get('/recuperar-contrasena/nueva', [PasswordRecoveryController::class, 'resetForm'])
+        ->name('password.recovery.reset');
+
     Route::post('/recuperar-contrasena/nueva', [PasswordRecoveryController::class, 'resetPassword']);
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', SetAuditUserContext::class])->group(function () {
 
     Route::get('/mi-cuenta', [AuthController::class, 'dashboard'])
         ->name('dashboard');
@@ -91,7 +102,7 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:empleado'])
+Route::middleware(['auth', 'role:empleado', SetAuditUserContext::class])
     ->prefix('empleado')
     ->name('empleado.')
     ->group(function () {
@@ -102,15 +113,30 @@ Route::middleware(['auth', 'role:empleado'])
         Route::get('/reservaciones', [EmpleadoController::class, 'index'])
             ->name('reservaciones.index');
 
-        Route::get('/ingresos', [EmpleadoController::class, 'ingresos'])->name('ingresos.index');
-        Route::resource('clientes', ClienteController::class)->only(['index','show']);
-        Route::patch('/clientes/{cliente}', [ClienteController::class,'update'])->name('clientes.update');
+        Route::get('/ingresos', [EmpleadoController::class, 'ingresos'])
+            ->name('ingresos.index');
+
+        Route::resource('clientes', ClienteController::class)->only(['index', 'show']);
+
+        Route::patch('/clientes/{cliente}', [ClienteController::class, 'update'])
+            ->name('clientes.update');
+
         Route::resource('productos', ProductoController::class)->except(['show']);
-        Route::get('/categorias', [TipoProductoController::class,'index'])->name('categorias.index');
-        Route::post('/categorias', [TipoProductoController::class,'store'])->name('categorias.store');
-        Route::patch('/categorias/{categoria}', [TipoProductoController::class,'update'])->name('categorias.update');
-        Route::get('/reportes', [ReporteController::class,'index'])->name('reportes.index');
-        Route::get('/auditoria', [AuditoriaController::class,'index'])->name('auditoria.index');
+
+        Route::get('/categorias', [TipoProductoController::class, 'index'])
+            ->name('categorias.index');
+
+        Route::post('/categorias', [TipoProductoController::class, 'store'])
+            ->name('categorias.store');
+
+        Route::patch('/categorias/{categoria}', [TipoProductoController::class, 'update'])
+            ->name('categorias.update');
+
+        Route::get('/reportes', [ReporteController::class, 'index'])
+            ->name('reportes.index');
+
+        Route::get('/auditoria', [AuditoriaController::class, 'index'])
+            ->name('auditoria.index');
 
         Route::get('/reservaciones/{reservacion}', [EmpleadoController::class, 'show'])
             ->name('reservaciones.show');

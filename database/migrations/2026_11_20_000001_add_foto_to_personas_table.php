@@ -5,12 +5,14 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
-    public function up(): void {
+    public function up(): void
+    {
         Schema::table('personas', function (Blueprint $table) {
-            $table->string('foto')->nullable()->after('direccion');
+            $table->string('foto')->nullable();
         });
     }
-    public function down(): void {
+    public function down(): void
+    {
         Schema::table('personas', function (Blueprint $table) {
             $table->dropColumn('foto');
         });
