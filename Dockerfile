@@ -42,6 +42,7 @@ WORKDIR /var/www/html
 RUN apt-get update && apt-get install -y \
     libpq-dev \
     libicu-dev \
+    libonig-dev \
     libzip-dev \
     libpng-dev \
     libjpeg62-turbo-dev \
